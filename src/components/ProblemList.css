@@ -1,0 +1,71 @@
+.problem-list-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-right: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  width: 280px;
+}
+
+.list-header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.list-header h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.problems-scroll {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.problem-item {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.problem-item:hover {
+  background: var(--bg-tertiary);
+}
+
+.problem-item.active {
+  background: rgba(99, 102, 241, 0.1);
+  border-left: 3px solid var(--accent-color);
+}
+
+.problem-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.problem-title {
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.diff-badge {
+  align-self: flex-start;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.diff-easy { color: var(--success-color); background: rgba(16, 185, 129, 0.1); }
+.diff-medium { color: var(--warning-color); background: rgba(245, 158, 11, 0.1); }
+.diff-hard { color: var(--error-color); background: rgba(239, 68, 68, 0.1); }
+
+.problem-list.loading {
+  padding: 2rem;
+  color: var(--text-muted);
+  text-align: center;
+}

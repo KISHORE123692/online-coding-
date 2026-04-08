@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeElevate - Run Now</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg-primary: #0f1115;
+  --bg-secondary: #171923;
+  --bg-tertiary: #222533;
+  --accent-color: #6366f1;
+  --accent-hover: #4f46e5;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --success-color: #10b981;
+  --error-color: #ef4444;
+  --warning-color: #f59e0b;
+  --border-color: rgba(255, 255, 255, 0.08);
+  --glass-bg: rgba(23, 25, 35, 0.7);
+  --font-main: 'Inter', sans-serif;
+  --font-code: 'JetBrains Mono', monospace;
+}
+
+body { font-family: var(--font-main); background: var(--bg-primary); color: var(--text-primary); margin:0; }
+a { text-decoration: none; color: inherit; }
+.app-container { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+
+/*Sidebar*/
+.sidebar { width: 260px; background-color: var(--bg-secondary); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; padding: 1.5rem; }
+.nav-link { display: flex; align-items: center; gap: 0.75rem; padding: 0.875rem 1rem; border-radius: 8px; color: var(--text-secondary); transition: all 0.2s ease; margin-bottom: 0.5rem; font-weight: 500;}
+.nav-link:hover { background-color: var(--bg-tertiary); color: var(--text-primary); }
+.main-content { flex: 1; overflow-y: auto; background: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.05), transparent 60%); display: flex; flex-direction: column; }
+.btn-primary { background: var(--accent-color); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items:center; gap:0.5rem; font-family: var(--font-main);}
+.btn-primary:active { transform: translateY(1px); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Dashboard */
+.dashboard-container { padding: 2.5rem; max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-top: 2rem; margin-bottom: 2rem;}
+.stat-card { background: var(--glass-bg); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color); }
+.stat-value { font-size: 1.5rem; font-weight: bold; margin-top: 0.5rem;}
+.dashboard-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; }
+.section-card { background: var(--glass-bg); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color); }
+.leaderboard-item { display: flex; align-items: center; padding: 0.75rem; background: rgba(255,255,255,0.02); margin-bottom: 0.5rem; border-radius: 8px;}
+.current-user { background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.2); }
+
+/* Practice */
+.practice-layout { display: flex; height: 100%; width: 100%; }
+.problem-list-container { width: 280px; background: var(--bg-secondary); border-right: 1px solid var(--border-color); display: flex; flex-direction: column;}
+.problem-item { padding: 1rem 1.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); cursor: pointer; transition: background 0.2s; }
+.problem-item:hover { background: var(--bg-tertiary); }
+.problem-item.active { background: rgba(99, 102, 241, 0.1); border-left: 3px solid var(--accent-color); }
+.diff-badge { font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 600; display: inline-block; margin-top: 0.5rem;}
+.diff-easy { color: var(--success-color); background: rgba(16, 185, 129, 0.1); }
+.diff-medium { color: var(--warning-color); background: rgba(245, 158, 11, 0.1); }
+.diff-hard { color: var(--error-color); background: rgba(239, 68, 68, 0.1); }
+.practice-workspace { flex: 1; display: flex; flex-direction: column; }
+.workspace-header { padding: 1rem 1.5rem; background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;}
+.editor-result-split { flex: 1; display: flex; flex-direction: column; }
+.editor-pane { flex: 2; position: relative; display: flex; flex-direction: column; min-height: 300px; }
+.desc-overlay { padding: 1rem 1.5rem; background: var(--glass-bg); border-bottom: 1px solid var(--border-color); line-height: 1.6;}
+.editor-wrapper { flex: 1; position: relative; }
+.native-editor { width: 100%; height: 100%; padding: 1.5rem; background: #1e1e1e; color: #d4d4d4; font-family: var(--font-code); font-size: 15px; border: none; outline: none; resize: none; box-sizing: border-box; }
+.result-pane { flex: 1; border-top: 2px solid var(--border-color); background: var(--bg-primary); display: flex; flex-direction: column;}
+.result-header { padding: 0.75rem 1.5rem; background: var(--bg-tertiary); border-bottom: 1px solid var(--border-color); font-weight: 500; font-size: 0.9rem; color: var(--text-secondary); }
+.result-content { padding: 1.5rem; flex: 1; overflow-y: auto; }
+.output-console { background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px; font-family: var(--font-code); border: 1px solid var(--border-color); }
+</style>
+
+<!-- Load React and Babel from CDN -->
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@remix-run/router@1.15.3/dist/router.umd.min.js"></script>
+<script src="https://unpkg.com/react-router@6.22.3/dist/umd/react-router.development.js"></script>
+<script src="https://unpkg.com/react-router-dom@6.22.3/dist/umd/react-router-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, createContext, useContext, useRef } = React;
+const { HashRouter: Router, Routes, Route, Link, useLocation } = window.ReactRouterDOM;
+
+// --- API Mock ---
+const MOCK_PROBLEMS = [
+  { id: 1, title: "Two Sum", difficulty: "Easy", description: "Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.", defaultCode: "function twoSum(nums, target) {\n  // Write your code here\n  \n}" },
+  { id: 2, title: "Reverse Linked List", difficulty: "Medium", description: "Given the head of a singly linked list, reverse the list, and return the reversed list.", defaultCode: "function reverseList(head) {\n  \n}" },
+  { id: 3, title: "Median of Two Sorted Arrays", difficulty: "Hard", description: "Given two sorted arrays nums1 and nums2 of size m and n respectively, return the median of the two sorted arrays.", defaultCode: "function findMedianSortedArrays(nums1, nums2) {\n  \n}" }
+];
+
+const getProblems = () => new Promise(res => setTimeout(() => res(MOCK_PROBLEMS), 400));
+const submitCode = (id, code) => new Promise(res => setTimeout(() => {
+  let status = code.includes("error") ? "Runtime Error" : (code.includes("// Write") || code.length < 5 ? "Wrong Answer" : "Accepted");
+  let output = status === "Accepted" ? "All test cases passed!" : "Output: undefined\nExpected: [0, 1]";
+  res({ status, output, stats: { time: Math.floor(Math.random() * 50 + 10) + "ms", memory: (Math.random() * 10 + 30).toFixed(1) + "MB" }});
+}, 1000));
+
+// --- Context ---
+const CodingContext = createContext();
+const useCodingContext = () => useContext(CodingContext);
+
+const CodingProvider = ({ children }) => {
+  const [selectedProblem, setSelectedProblem] = useState(null);
+  const [code, setCode] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [executionResult, setExecutionResult] = useState(null);
+  const [timerActive, setTimerActive] = useState(false);
+  const [timeElapsed, setTimeElapsed] = useState(0);
+
+  return (
+    <CodingContext.Provider value={{ selectedProblem, setSelectedProblem, code, setCode, isSubmitting, setIsSubmitting, executionResult, setExecutionResult, timerActive, setTimerActive, timeElapsed, setTimeElapsed }}>
+      {children}
+    </CodingContext.Provider>
+  );
+};
+
+// --- Components ---
+const Dashboard = () => (
+  <div className="dashboard-container">
+    <h1 style={{fontSize:"2rem"}}>Welcome back, <span style={{color: "var(--accent-color)"}}>Kishore</span></h1>
+    <p style={{color: "var(--text-secondary)", fontSize:"1.1rem"}}>Here's what's happening with your coding journey today.</p>
+    
+    <div className="stats-grid">
+      <div className="stat-card">
+        <div style={{color:"var(--text-secondary)", fontSize:"0.9rem"}}>Problems Solved</div>
+        <div className="stat-value">142</div>
+      </div>
+      <div className="stat-card">
+        <div style={{color:"var(--text-secondary)", fontSize:"0.9rem"}}>Current Streak</div>
+        <div className="stat-value">7 days</div>
+      </div>
+      <div className="stat-card">
+        <div style={{color:"var(--text-secondary)", fontSize:"0.9rem"}}>Global Rank</div>
+        <div className="stat-value" style={{color:"var(--success-color)"}}>#4,289</div>
+      </div>
+    </div>
+
+    <div className="dashboard-layout">
+      <div className="section-card">
+        <h3 style={{fontSize:"1.25rem", margin:"0 0 1.5rem 0"}}>Recent Activity</h3>
+        <p style={{margin:"0.5rem 0"}}>🟢 Successfully solved <span style={{color:"var(--accent-color)", fontWeight:"500"}}>Two Sum</span> (2 hours ago)</p>
+        <p style={{margin:"0.5rem 0"}}>🔴 Failed submission on <span style={{color:"var(--accent-color)", fontWeight:"500"}}>Median of Two Sorted Arrays</span> (Yesterday)</p>
+        <p style={{margin:"0.5rem 0"}}>🟢 Successfully solved <span style={{color:"var(--accent-color)", fontWeight:"500"}}>Merge Intervals</span> (Yesterday)</p>
+      </div>
+      <div className="section-card">
+        <h3 style={{fontSize:"1.25rem", margin:"0 0 1.5rem 0"}}>🏆 Leaderboard</h3>
+        <div style={{marginTop: "1rem"}}>
+           <div className="leaderboard-item">🥇 Alex Chen - 24500</div>
+           <div className="leaderboard-item">🥈 Jessica Wong - 23100</div>
+           <div className="leaderboard-item current-user">🥉 Kishore - 20400</div>
+           <div className="leaderboard-item">4. Elena Rostova - 19900</div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const Practice = () => {
+  const { selectedProblem, setSelectedProblem, code, setCode, isSubmitting, setIsSubmitting, setExecutionResult, executionResult, timerActive, setTimerActive, timeElapsed, setTimeElapsed } = useCodingContext();
+  const [problems, setProblems] = useState([]);
+
+  useEffect(() => {
+    getProblems().then(data => { setProblems(data); if (!selectedProblem) { setSelectedProblem(data[0]); setCode(data[0].defaultCode); }});
+  }, []);
+
+  useEffect(() => {
+    let intv;
+    if (timerActive) intv = setInterval(() => setTimeElapsed(p => p + 1), 1000);
+    return () => clearInterval(intv);
+  }, [timerActive]);
+
+  return (
+    <div className="practice-layout">
+      <div className="problem-list-container">
+        <div style={{padding:"1rem 1.5rem", borderBottom:"1px solid var(--border-color)", fontWeight:"600"}}>Problems</div>
+        <div style={{flex: 1, overflowY:"auto"}}>
+          {problems.map(p => (
+            <div key={p.id} className={`problem-item ${selectedProblem?.id === p.id ? 'active' : ''}`} 
+                 onClick={() => { setSelectedProblem(p); setCode(p.defaultCode); setExecutionResult(null); }}>
+              <div style={{fontWeight:"500"}}>{p.title}</div>
+              <div className={`diff-badge diff-${p.difficulty.toLowerCase()}`}>{p.difficulty}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      
+      <div className="practice-workspace">
+        <div className="workspace-header">
+          <div>
+             <h2 style={{margin:0, fontSize:"1.25rem"}}>{selectedProblem ? selectedProblem.title : "Select Problem"}</h2>
+          </div>
+          <div style={{display:"flex", gap:"1rem", alignItems:"center"}}>
+             <div style={{background:"var(--bg-tertiary)", padding:"0.5rem 1rem", borderRadius:"6px", fontFamily:"var(--font-code)", border:"1px solid var(--border-color)", display:"flex", alignItems:"center"}}>
+               <span>⏰ </span>
+               <span style={{margin:"0 10px", width:"45px"}}>{Math.floor(timeElapsed/60).toString().padStart(2,'0')}:{(timeElapsed%60).toString().padStart(2,'0')}</span>
+               <button onClick={() => setTimerActive(!timerActive)} style={{background:"none", border:"none", color:"white", cursor:"pointer", padding:"0", fontSize:"1.1rem"}}>
+                 {timerActive ? "🛑" : "▶️"}
+               </button>
+             </div>
+             <button className="btn-primary" onClick={async () => {
+               setIsSubmitting(true);
+               const res = await submitCode(selectedProblem.id, code);
+               setExecutionResult(res);
+               setIsSubmitting(false);
+             }} disabled={!selectedProblem || isSubmitting}>
+               {isSubmitting ? "⏳ Running..." : "▶ Run Code"}
+             </button>
+          </div>
+        </div>
+
+        <div className="editor-result-split">
+          <div className="editor-pane">
+             {selectedProblem && <div className="desc-overlay">{selectedProblem.description}</div>}
+             <div className="editor-wrapper">
+               {/* Native code editor to run perfectly without NPM/Webpack dependency issues */}
+               <textarea 
+                  className="native-editor" 
+                  value={code} 
+                  onChange={e => setCode(e.target.value)} 
+                  spellCheck={false} 
+                  placeholder="// Write your code here..." 
+               />
+             </div>
+          </div>
+          
+          <div className="result-pane">
+            <div className="result-header">💻 Execution Result</div>
+            <div className="result-content">
+               {isSubmitting ? <div style={{color:"var(--text-secondary)", display:"flex", gap:"1rem"}}><span className="spinner">⏳</span> Executing code...</div> 
+                : executionResult ? (
+                 <div style={{display:"flex", flexDirection:"column", gap:"1rem"}}>
+                   <h3 style={{margin: "0", color: executionResult.status === "Accepted" ? "var(--success-color)" : "var(--error-color)"}}>
+                     {executionResult.status}
+                   </h3>
+                   <div className="output-console">{executionResult.output}</div>
+                   {executionResult.stats && <div style={{display:"flex", gap:"1rem", fontFamily:"var(--font-code)", color:"var(--text-secondary)"}}>
+                     <span style={{background:"var(--bg-tertiary)", padding:"0.3rem 0.6rem", borderRadius:"4px", border:"1px solid var(--border-color)"}}>Time: {executionResult.stats.time}</span>
+                     <span style={{background:"var(--bg-tertiary)", padding:"0.3rem 0.6rem", borderRadius:"4px", border:"1px solid var(--border-color)"}}>Memory: {executionResult.stats.memory}</span>
+                   </div>}
+                 </div>
+               ) : <div style={{color:"var(--text-muted)", fontStyle:"italic"}}>Run your code to see the output here.</div>}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const LinkButton = ({ to, label, icon }) => {
+  const location = useLocation();
+  const isActive = location.pathname === to;
+  return (
+    <Link to={to} className="nav-link" style={{ background: isActive ? "var(--bg-tertiary)" : "transparent", color: isActive ? "var(--text-primary)" : "var(--text-secondary)"}}>
+      <span>{icon}</span>
+      <span>{label}</span>
+    </Link>
+  );
+};
+
+const App = () => (
+  <Router>
+    <div className="app-container">
+      <div className="sidebar">
+        <h2 style={{color:"white", marginBottom:"2.5rem", display:"flex", alignItems:"center", fontSize:"1.25rem"}}>
+           <span style={{color:"var(--accent-color)", marginRight:"10px", fontSize:"1.5rem"}}>{"< />"}</span> CodeElevate
+        </h2>
+        <LinkButton to="/" label="Dashboard" icon="📊" />
+        <LinkButton to="/practice" label="Practice" icon="💻" />
+      </div>
+      <div className="main-content">
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/practice" element={<Practice />} />
+        </Routes>
+      </div>
+    </div>
+  </Router>
+);
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<CodingProvider><App /></CodingProvider>);
+</script>
+</body>
+</html>

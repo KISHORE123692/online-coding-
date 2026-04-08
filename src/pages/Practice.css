@@ -1,0 +1,83 @@
+.practice-layout {
+  display: flex;
+  height: 100vh; /* Fill entire viewport minus any potential padding */
+  width: 100%;
+}
+
+.practice-workspace {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0; /* Important for flex children with editors */
+}
+
+.workspace-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  min-height: 70px;
+}
+
+.problem-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.problem-meta h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.workspace-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.editor-result-split {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0; /* Essential for proper scroll behavior */
+}
+
+.editor-pane {
+  flex: 2;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-height: 400px;
+}
+
+/* Semi-transparent description overlay at top of editor area */
+.problem-description-overlay {
+  background: var(--glass-bg);
+  backdrop-filter: blur(5px);
+  border-bottom: 1px solid var(--border-color);
+  padding: 1.5rem;
+  flex-shrink: 0;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.desc-content {
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.editor-wrapper {
+  flex: 1;
+  position: relative;
+}
+
+.result-pane {
+  flex: 1;
+  border-top: 2px solid var(--border-color);
+  min-height: 200px;
+}
